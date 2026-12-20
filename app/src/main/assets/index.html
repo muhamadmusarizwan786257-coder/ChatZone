@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ChatZone</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Arial,sans-serif;background:#111b21;color:#e9edef}button,input{font:inherit}button{border:0;border-radius:8px;padding:10px 13px;background:#00a884;color:#062b24;font-weight:700;cursor:pointer}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:100%;background:#0b141a}header{height:58px;flex-shrink:0;background:#202c33;display:flex;align-items:center;justify-content:space-between;padding:0 14px}.logo{font-size:21px;font-weight:800;color:#00a884}.muted{font-size:12px;color:#8696a0}.headbtn{background:#34434b;color:#e9edef}
+#auth{width:min(420px,calc(100% - 28px));margin:28px auto;background:#202c33;padding:22px;border-radius:14px}h2{margin:0 0 15px}.tabs{display:flex;gap:8px;margin-bottom:15px}.tabs button{flex:1;background:#34434b;color:#e9edef}.tabs .active{background:#00a884;color:#062b24}input{background:#2a3942;border:1px solid #43545e;color:#fff;border-radius:8px;padding:13px;width:100%;margin:7px 0 12px;outline:none}#authMsg{color:#ff9a9a;min-height:18px;font-size:13px}.hint{font-size:12px;color:#9aabb4;line-height:1.5}
+#main{display:none;flex:1;min-height:0}#sidebar{width:340px;max-width:42%;background:#111b21;border-right:1px solid #26343b;display:flex;flex-direction:column;min-height:0}.sidehead{padding:13px;background:#202c33;font-weight:700;display:flex;justify-content:space-between;align-items:center}.search{padding:8px 12px}.search input{margin:0;border:0;border-radius:8px;background:#202c33}.contacts{overflow:auto;flex:1}.contact{display:flex;gap:12px;padding:12px;border-bottom:1px solid #202c33;cursor:pointer;align-items:center}.contact:hover,.contact.selected{background:#202c33}.avatar{width:43px;height:43px;border-radius:50%;background:#315b55;display:grid;place-items:center;color:#d7fff4;font-weight:700;flex-shrink:0}.cname{font-weight:700}.cid{font-size:12px;color:#8696a0;margin-top:4px}
+#conversation{flex:1;min-width:0;display:flex;flex-direction:column;background:#0b141a;min-height:0}.chathead{padding:10px 14px;background:#202c33;display:flex;gap:10px;align-items:center}.chathead .avatar{width:39px;height:39px}.chathead button{margin-left:auto;background:#34434b;color:#e9edef}.empty{margin:auto;text-align:center;color:#9aabb4;padding:20px}.empty strong{display:block;color:#e9edef;font-size:20px;margin-bottom:8px}
+#messages{flex:1;overflow:auto;padding:16px;background-color:#0b141a;background-image:radial-gradient(#18252c .7px,transparent .7px);background-size:14px 14px}.bubble{max-width:85%;width:max-content;background:#202c33;border-radius:9px;padding:9px 11px;margin:7px 0;overflow-wrap:anywhere}.bubble.mine{margin-left:auto;background:#005c4b}.meta{font-size:10px;color:#b4c5bd;text-align:right;margin-top:5px}.bubble img,.bubble video{display:block;max-width:min(260px,65vw);max-height:260px;border-radius:7px;margin-top:5px}
+#composer{display:flex;gap:6px;align-items:center;padding:8px;background:#202c33}#composer input{flex:1;min-width:0;margin:0;border:0;border-radius:22px;background:#2a3942}#composer button{padding:11px}#pick{display:none}#status{font-size:11px;color:#9aabb4;padding:4px 10px;background:#202c33}.tools{display:flex;gap:5px}.tools button{font-size:11px;padding:8px;background:#34434b;color:#e9edef}
+@media(max-width:650px){#sidebar{width:100%;max-width:100%;border-right:0}#conversation{display:none}#main.chat-open #sidebar{display:none}#main.chat-open #conversation{display:flex}.back{display:block!important}}
+.back{display:none}
+</style></head>
+<body><div id="app">
+<header><div><div class="logo">ChatZone</div><div class="muted">Chats • Contacts</div></div><button class="headbtn" id="logout" style="display:none">Log out</button></header>
+<section id="auth">
+<h2 id="authTitle">Create your account</h2><div class="tabs"><button type="button" id="signupTab" class="active">Sign up</button><button type="button" id="loginTab">Log in</button></div>
+<div id="signupFields"><label>Your name</label><input id="name" placeholder="Your display name"><label>Password</label><input id="pass" type="password" placeholder="Create password"></div>
+<div id="loginFields" style="display:none"><label>ChatZone number</label><input id="loginId" placeholder="CZ123456"><label>Password</label><input id="loginPass" type="password" placeholder="Password"></div>
+<button type="button" id="authAction" style="width:100%">Create account</button><div id="authMsg"></div>
+<p class="hint">Demo version: accounts and messages are saved only in this browser. Do not use a real password. Online chat between different phones needs Firebase/server setup.</p>
+</section>
+<div id="main">
+<aside id="sidebar"><div class="sidehead"><span>Chats / Numbers</span><span class="muted" id="myNumber"></span></div><div class="search"><input id="search" placeholder="Search name or number"></div><div class="contacts" id="contacts"></div></aside>
+<section id="conversation">
+<div class="chathead"><button type="button" class="back" id="back">Back</button><div class="avatar" id="chatAvatar">?</div><div><div id="chatName">Choose a contact</div><div class="muted" id="chatId">Select a number to start</div></div><div class="tools"><button type="button" id="voiceCall">Call</button><button type="button" id="videoCall">Video</button></div></div>
+<div id="messages"><div class="empty"><strong>Welcome to ChatZone</strong>Choose a contact from the numbers list to open a chat.</div></div>
+<div id="status">Demo mode — not connected to other devices</div>
+<div id="composer"><button type="button" id="photoBtn" title="Photo or video">＋</button><input id="message" placeholder="Message" disabled><button type="button" id="send" disabled>Send</button><button type="button" id="recordBtn" title="Voice message">Mic</button><input id="pick" type="file" accept="image/*,video/*" multiple></div>
+</section></div></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const $=id=>document.getElementById(id);let mode='signup',me=null,peer=null,rec=null,chunks=[],mic=null;
+const getUsers=()=>{try{return JSON.parse(localStorage.getItem('cz_users')||'{}')}catch(e){return {}}};
+const putUsers=u=>localStorage.setItem('cz_users',JSON.stringify(u));
+const key=(a,b)=>'cz_chat_'+[a,b].sort().join('_');
+function switchMode(m){mode=m;$('signupTab').classList.toggle('active',m==='signup');$('loginTab').classList.toggle('active',m==='login');$('signupFields').style.display=m==='signup'?'block':'none';$('loginFields').style.display=m==='login'?'block':'none';$('authTitle').textContent=m==='signup'?'Create your account':'Log in';$('authAction').textContent=m==='signup'?'Create account':'Log in';$('authMsg').textContent=''}
+function enter(){ $('auth').style.display='none';$('main').style.display='flex';$('logout').style.display='block';$('myNumber').textContent=me.id;drawContacts(); }
+function drawContacts(){const users=getUsers(),q=$('search').value.toLowerCase();$('contacts').replaceChildren();Object.values(users).filter(u=>u.id!==me.id&&(u.name.toLowerCase().includes(q)||u.id.toLowerCase().includes(q))).forEach(u=>{const d=document.createElement('div');d.className='contact'+(peer&&peer.id===u.id?' selected':'');const av=document.createElement('div');av.className='avatar';av.textContent=u.name[0].toUpperCase();const txt=document.createElement('div');const n=document.createElement('div');n.className='cname';n.textContent=u.name;const id=document.createElement('div');id.className='cid';id.textContent=u.id;txt.append(n,id);d.append(av,txt);d.onclick=()=>openChat(u);$('contacts').append(d)});if(!$('contacts').children.length){const d=document.createElement('div');d.className='empty';d.textContent='No other accounts in this browser yet.';$('contacts').append(d)}}
+function openChat(u){peer=u;$('main').classList.add('chat-open');$('chatName').textContent=u.name;$('chatId').textContent=u.id;$('chatAvatar').textContent=u.name[0].toUpperCase();$('message').disabled=false;$('send').disabled=false;drawContacts();render()}
+function render(){const a=JSON.parse(localStorage.getItem(key(me.id,peer.id))||'[]');$('messages').replaceChildren();if(!a.length){const e=document.createElement('div');e.className='empty';e.textContent='No messages yet. Say hello!';$('messages').append(e)}a.forEach(m=>{const b=document.createElement('div');b.className='bubble'+(m.from===me.id?' mine':'');if(m.kind==='text')b.textContent=m.body;else{const el=document.createElement(m.kind==='image'?'img':m.kind==='video'?'video':'audio');el.src=m.url;if(m.kind!=='image')el.controls=true;b.append(el)}const meta=document.createElement('div');meta.className='meta';meta.textContent=(m.from===me.id?'You':'Them')+' · '+m.time;b.append(meta);$('messages').append(b)});$('messages').scrollTop=$('messages').scrollHeight}
+function add(m){if(!peer)return;const k=key(me.id,peer.id),a=JSON.parse(localStorage.getItem(k)||'[]');a.push({...m,from:me.id,time:new Date().toLocaleTimeString()});localStorage.setItem(k,JSON.stringify(a));render()}
+$('signupTab').onclick=()=>switchMode('signup');$('loginTab').onclick=()=>switchMode('login');
+$('authAction').onclick=()=>{const users=getUsers();if(mode==='signup'){const name=$('name').value.trim(),pass=$('pass').value;if(!name||!pass){$('authMsg').textContent='Enter your name and password.';return}let id;do{id='CZ'+Math.floor(100000+Math.random()*900000)}while(users[id]);users[id]={id,name,pass};putUsers(users);me=users[id];localStorage.setItem('cz_session',id);enter()}else{const id=$('loginId').value.trim().toUpperCase(),pass=$('loginPass').value;if(users[id]&&users[id].pass===pass){me=users[id];localStorage.setItem('cz_session',id);enter()}else $('authMsg').textContent='Incorrect ChatZone number or password.'}};
+$('logout').onclick=()=>{localStorage.removeItem('cz_session');location.reload()};
+$('search').oninput=drawContacts;$('back').onclick=()=>$('main').classList.remove('chat-open');
+$('send').onclick=()=>{const t=$('message').value.trim();if(t&&peer){add({kind:'text',body:t});$('message').value=''}};$('message').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+$('photoBtn').onclick=()=>$('pick').click();$('pick').onchange=e=>{Array.from(e.target.files||[]).forEach(f=>add({kind:f.type.startsWith('video/')?'video':'image',url:URL.createObjectURL(f)}));e.target.value=''};
+$('recordBtn').onclick=async()=>{try{if(!rec||rec.state==='inactive'){mic=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];rec=new MediaRecorder(mic);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{add({kind:'audio',url:URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'audio/webm'}))});mic.getTracks().forEach(t=>t.stop());$('recordBtn').textContent='Mic'};rec.start();$('recordBtn').textContent='Stop'}else rec.stop()}catch(e){$('status').textContent='Microphone needs permission and HTTPS/localhost.'}};
+$('voiceCall').onclick=()=>$('status').textContent='Voice calls need online WebRTC server; this demo button is not connected.';
+$('videoCall').onclick=()=>$('status').textContent='Video calls need online WebRTC server; this demo button is not connected.';
+switchMode('signup');const sid=localStorage.getItem('cz_session'),users=getUsers();if(sid&&users[sid]){me=users[sid];enter()}
+});
+</script></body></html>
